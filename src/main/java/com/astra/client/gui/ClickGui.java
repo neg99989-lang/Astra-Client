@@ -2,6 +2,7 @@
 package com.astra.client.gui;
 
 import com.astra.client.AstraClient;
+import net.minecraft.client.gui.Click;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.text.Text;
@@ -24,14 +25,12 @@ public class ClickGui extends Screen {
     }
 
     @Override
-    public void render(DrawContext ctx, int mouseX,
-                       int mouseY, float delta) {
-
+    public void render(DrawContext ctx, int mouseX, int mouseY, float delta) {
         float progress = Math.min(
             1f, (System.currentTimeMillis() - openedAt) / 220f
         );
 
-        int alpha = (int)(progress * 255);
+        int alpha = (int) (progress * 255);
 
         ctx.fill(0, 0, width, height, 0x99000000);
 
@@ -44,15 +43,11 @@ public class ClickGui extends Screen {
         int startY = (height - panelHeight) / 2;
 
         for (int i = 0; i < tabs.length; i++) {
-
             int x = startX + i * (panelWidth + gap);
             int y = startY;
 
-            ctx.fill(x, y, x + panelWidth,
-                y + panelHeight, 0xEE15171C);
-
-            ctx.fill(x, y, x + panelWidth,
-                y + 2, 0xFF777D8A);
+            ctx.fill(x, y, x + panelWidth, y + panelHeight, 0xEE15171C);
+            ctx.fill(x, y, x + panelWidth, y + 2, 0xFF777D8A);
 
             ctx.drawCenteredTextWithShadow(
                 textRenderer,
@@ -62,12 +57,14 @@ public class ClickGui extends Screen {
                 0xFFFFFFFF
             );
 
-            ctx.fill(x + 8, y + 35,
-                x + panelWidth - 8, y + 36, 0xFF383B43);
+            ctx.fill(
+                x + 8, y + 35,
+                x + panelWidth - 8, y + 36,
+                0xFF383B43
+            );
 
             if (i == 2) {
-                renderAutoSprint(ctx, mouseX, mouseY,
-                    x, y + 46, panelWidth);
+                renderAutoSprint(ctx, mouseX, mouseY, x, y + 46, panelWidth);
             }
         }
 
@@ -75,18 +72,21 @@ public class ClickGui extends Screen {
     }
 
     private void renderAutoSprint(
-            DrawContext ctx, int mouseX, int mouseY,
-            int x, int y, int panelWidth) {
-
+        DrawContext ctx,
+        int mouseX,
+        int mouseY,
+        int x,
+        int y,
+        int panelWidth
+    ) {
         int left = x + 7;
         int right = x + panelWidth - 7;
         int bottom = y + 31;
 
         boolean hover = mouseX >= left && mouseX <= right
-                && mouseY >= y && mouseY <= bottom;
+            && mouseY >= y && mouseY <= bottom;
 
-        int background = hover
-                ? 0xFF454A55 : 0xFF292C33;
+        int background = hover ? 0xFF454A55 : 0xFF292C33;
 
         ctx.fill(left, y, right, bottom, background);
 
@@ -104,45 +104,44 @@ public class ClickGui extends Screen {
         );
 
         int toggleColor = AstraClient.autoSprint
-                ? 0xFF65D69A : 0xFF686B73;
+            ? 0xFF65D69A : 0xFF686B73;
 
-        ctx.fill(right - 17, y + 8,
-            right - 5, y + 21, toggleColor);
+        ctx.fill(right - 17, y + 8, right - 5, y + 21, toggleColor);
 
         if (hover) {
             ctx.drawTooltip(
                 textRenderer,
                 Text.literal("Automatically sprints forward"),
-                mouseX, mouseY
+                mouseX,
+                mouseY
             );
         }
     }
 
     @Override
-    public boolean mouseClicked(
-            double mouseX, double mouseY, int button) {
-
-        if (button == 0) {
+    public boolean mouseClicked(Click click, boolean doubled) {
+        if (click.button() == 0) {
+            double mouseX = click.x();
+            double mouseY = click.y();
 
             int panelWidth = Math.min(150, (width - 30) / 5);
             int gap = 7;
-            int startX = (width -
-                (panelWidth * 5 + gap * 4)) / 2;
-            int startY = (height -
-                Math.min(280, height - 50)) / 2;
+
+            int startX = (width - (panelWidth * 5 + gap * 4)) / 2;
+            int startY = (height - Math.min(280, height - 50)) / 2;
 
             int x = startX + 2 * (panelWidth + gap) + 7;
             int y = startY + 46;
 
             if (mouseX >= x && mouseX <= x + panelWidth - 14
-                    && mouseY >= y && mouseY <= y + 31) {
+                && mouseY >= y && mouseY <= y + 31) {
 
                 AstraClient.autoSprint = !AstraClient.autoSprint;
                 return true;
             }
         }
 
-        return super.mouseClicked(mouseX, mouseY, button);
+        return super.mouseClicked(click, doubled);
     }
 
     @Override
